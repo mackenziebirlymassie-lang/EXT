@@ -23,9 +23,17 @@
         const el = PFCC.dom;
         if (!el || !el.netWorthMetric) return;
         const nw = calculateNetWorth();
-        el.netWorthMetric.textContent = PFCC.utils.formatCurrency(nw.total);
+        const totalStr = PFCC.utils.formatCurrency(nw.total);
+        const subStr = `Fiat: ${PFCC.utils.formatCurrency(nw.fiat)} | Assets: ${PFCC.utils.formatCurrency(nw.assets)}`;
+        el.netWorthMetric.textContent = totalStr;
         if (el.netWorthSub) {
-            el.netWorthSub.textContent = `Fiat: ${PFCC.utils.formatCurrency(nw.fiat)} | Assets: ${PFCC.utils.formatCurrency(nw.assets)}`;
+            el.netWorthSub.textContent = subStr;
+        }
+        if (el.mobileHeroBalance) {
+            el.mobileHeroBalance.textContent = totalStr;
+        }
+        if (el.mobileHeroSub) {
+            el.mobileHeroSub.textContent = subStr;
         }
         ['PAXG', 'BTC', 'ETH', 'SOL'].forEach(sym => {
             const holdEl = document.getElementById(`holding-val-${sym}`);

@@ -434,12 +434,84 @@
         canvas._chartMeta = { type: 'forecast', series: projData, pad, plotW, plotH, minVal, span };
     }
 
+    function renderSpendingDonut(activeTimeframeTxs, ranked) {
+        const el = PFCC.dom;
+        const canvas = el && el.spendingDonutCanvas;
+        const theme = getTheme();
+        const palette = (theme && Array.isArray(theme.chartPalette) && theme.chartPalette.length)
+            ? theme.chartPalette
+            : ['#8DA3B5', '#34D399', '#D2B48C', '#60A5FA', '#F87171', '#A3B1C2'];
+
+        const totalSpent = ranked.reduce((sum, item) => sum + item.total, 0);
+        const budget = Number(PFCC.state.settings && PFCC.state.settings.budget) || 0;
+
+        if (el && el.spendingDonutTotal) {
+            el.spendingDonutTotal.textContent = PFCC.utils.formatCurrency(totalSpent);
+        }
+        if (el && el.spendingDonutBadge) {
+            if (budget > 0) {
+                const pct = Math.round((totalSpent / budget) * 100);
+                el.spendingDonutBadge.textContent = `${pct}% of budget`;
+                el.spendingDonutBadge.className = `spending-donut-badge ${pct > 100 ? 'is-over' : 'is-ok'}`;
+            } else {
+                el.spendingDonutBadge.textContent = `${ranked.length} ${ranked.length === 1 ? 'category' : 'categories'}`;
+                el.spendingDonutBadge.className = 'spending-donut-badge is-ok';
+            }
+        }
+
+        if (!canvas || typeof canvas.getContext !== 'function') return;
+        const dpr = Math.min(global.devicePixelRatio || 1, 2);
+        const size = 216;
+        canvas.width = Math.floor(size * dpr);
+        canvas.height = Math.floor(size * dpr);
+        canvas.style.width = `${size}px`;
+        canvas.style.height = `${size}px`;
+
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, size, size);
+
+        const cx = size / 2;
+        const cy = size / 2;
+        const radius = 84;
+        const lineW = 28;
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.strokeStyle = theme.border || '#2D3640';
+        ctx.lineWidth = lineW;
+        ctx.stroke();
+
+        if (totalSpent <= 0 || ranked.length === 0) return;
+
+        let startAngle = -Math.PI / 2;
+        const gapAngle = ranked.length > 1 ? 0.035 : 0;
+        ranked.forEach((item, idx) => {
+            const sliceAngle = (item.total / totalSpent) * (Math.PI * 2);
+            const drawAngle = Math.max(0.02, sliceAngle - gapAngle);
+            ctx.beginPath();
+            ctx.arc(cx, cy, radius, startAngle, startAngle + drawAngle);
+            ctx.strokeStyle = palette[idx % palette.length];
+            ctx.lineWidth = lineW;
+            ctx.lineCap = 'butt';
+            ctx.stroke();
+            startAngle += sliceAngle;
+        });
+    }
+
     function renderCategoryBreakdown(activeTimeframeTxs) {
         const container = PFCC.dom.categoryBreakdownList;
         if (!container) return;
         container.textContent = '';
 
+        const theme = getTheme();
+        const palette = (theme && Array.isArray(theme.chartPalette) && theme.chartPalette.length)
+            ? theme.chartPalette
+            : ['#8DA3B5', '#34D399', '#D2B48C', '#60A5FA', '#F87171', '#A3B1C2'];
+
         const ranked = computeRankedCategories(activeTimeframeTxs, PFCC.state.settings.categoryBudgets);
+        renderSpendingDonut(activeTimeframeTxs, ranked);
+
         if (ranked.length === 0) {
             const empty = PFCC.utils.createEl('div', 'ledger-empty');
             empty.appendChild(PFCC.utils.createEl('p', 'empty-hint', 'No expenses recorded in this timeframe yet.'));
@@ -447,7 +519,8 @@
             return;
         }
 
-        ranked.forEach(item => {
+        ranked.forEach((item, idx) => {
+            const sliceColor = palette[idx % palette.length];
             const row = PFCC.utils.createEl('div', 'alloc-row alloc-row--interactive');
             row.setAttribute('role', 'button');
             row.setAttribute('tabindex', '0');
@@ -478,12 +551,18 @@
 
             const head = PFCC.utils.createEl('div', 'alloc-head');
             const labelWrap = PFCC.utils.createEl('span', 'alloc-cat');
-            labelWrap.appendChild(PFCC.icons.create(PFCC.icons.getCategoryIcon(item.category), 14));
-            labelWrap.appendChild(PFCC.utils.createEl('span', '', item.category));
+            const iconBadge = PFCC.utils.createEl('span', 'alloc-icon-badge');
+            iconBadge.style.backgroundColor = sliceColor;
+            iconBadge.style.color = '#0A0A0A';
+            iconBadge.appendChild(PFCC.icons.create(PFCC.icons.getCategoryIcon(item.category), 14));
+            labelWrap.appendChild(iconBadge);
+            labelWrap.appendChild(PFCC.utils.createEl('span', 'alloc-cat-name', item.category));
             labelWrap.appendChild(PFCC.utils.createEl('span', 'alloc-meta', `${item.count} tx | avg ${PFCC.utils.formatCurrency(item.avg)}`));
 
             const valWrap = PFCC.utils.createEl('span', 'alloc-val');
-            valWrap.textContent = `${PFCC.utils.formatCurrency(item.total)} (${item.sharePct.toFixed(1)}%)`;
+            valWrap.appendChild(PFCC.utils.createEl('span', 'alloc-val-amt', PFCC.utils.formatCurrency(item.total)));
+            valWrap.appendChild(PFCC.utils.createEl('span', 'alloc-val-pct', `${Math.round(item.sharePct)}%`));
+            valWrap.appendChild(PFCC.icons.create('chevronRight', 13));
 
             head.appendChild(labelWrap);
             head.appendChild(valWrap);
@@ -491,6 +570,7 @@
             const track = PFCC.utils.createEl('div', 'alloc-bar-bg');
             const fill = PFCC.utils.createEl('div', `alloc-bar-fill ${item.cap && item.total > item.cap ? 'is-over' : ''}`);
             fill.style.width = `${Math.max(2, item.sharePct)}%`;
+            fill.style.backgroundColor = sliceColor;
             track.appendChild(fill);
 
             row.appendChild(head);
@@ -588,6 +668,25 @@
 
         bindCanvasTooltip(el.trendChartCanvas);
         bindCanvasTooltip(el.forecastChartCanvas);
+
+        if (el.btnViewActivityDetails) {
+            el.btnViewActivityDetails.addEventListener('click', () => {
+                PFCC.state.ledgerFilter.category = 'all';
+                PFCC.state.ledgerFilter.type = 'expense';
+                if (el.ledgerCatFilter) {
+                    el.ledgerCatFilter.value = 'all';
+                    if (PFCC.picker && typeof PFCC.picker.syncSelect === 'function') {
+                        PFCC.picker.syncSelect(el.ledgerCatFilter);
+                    }
+                }
+                if (el.filterBtns) {
+                    el.filterBtns.forEach(b => b.classList.toggle('active', b.getAttribute('data-type') === 'expense'));
+                }
+                if (typeof PFCC.switchWorkbenchView === 'function') PFCC.switchWorkbenchView('ledger');
+                if (PFCC.ledger && typeof PFCC.ledger.renderLedger === 'function') PFCC.ledger.renderLedger();
+                if (PFCC.audio) PFCC.audio.playClickSound();
+            });
+        }
 
         global.addEventListener('resize', () => {
             if (PFCC.state.activeView === 'budget') {

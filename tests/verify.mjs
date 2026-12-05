@@ -922,3 +922,26 @@ test('Android quick-share bridge and share buttons are wired', () => {
     assert.equal(html.includes('btn-share-receipt'), true);
     assert.equal(html.includes('btn-share-wrapup'), true);
 });
+
+test('mobile KASH-inspired hero card, action hub, and spending donut are wired across themes', () => {
+    const html = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
+    const css = fs.readFileSync(path.join(rootDir, 'style.css'), 'utf8');
+    assert.equal(html.includes('mobile-hero-shell'), true);
+    assert.equal(html.includes('id="action-hub-modal"'), true);
+    assert.equal(html.includes('id="spendingDonutChart"'), true);
+    assert.equal(html.includes('id="btn-view-activity-details"'), true);
+    assert.equal(css.includes('.mobile-brand-card'), true);
+    assert.equal(css.includes('.action-hub-sheet'), true);
+    assert.equal(css.includes('.spending-donut-stage'), true);
+
+    const { PFCC } = loadAppModules();
+    PFCC.collectDom();
+    PFCC.dom.spendingDonutTotal = { textContent: '' };
+    PFCC.dom.spendingDonutBadge = { textContent: '', className: '' };
+    PFCC.dom.categoryBreakdownList = { textContent: '', appendChild() {} };
+    PFCC.state.settings.budget = 1000;
+    PFCC.charts.updateCharts([
+        { id: 'e1', text: 'Flight', amount: -250, category: 'Transport', date: '2026-12-01' }
+    ]);
+    assert.equal(PFCC.dom.spendingDonutBadge.textContent, '25% of budget');
+});

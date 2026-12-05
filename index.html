@@ -117,6 +117,61 @@
 
         <!-- Persistent 4-Card Telemetry Strip -->
         <section class="overview-band" aria-label="Financial telemetry">
+            <!-- Mobile KASH-inspired Hero Card & Quick Action Bar -->
+            <div class="mobile-hero-shell">
+                <div class="mobile-brand-card" id="mobile-brand-card" role="button" tabindex="0" aria-label="Open quick actions hub">
+                    <div class="mobile-card-sticker">
+                        <span>LOCAL-FIRST</span>
+                        <span>TREASURY</span>
+                    </div>
+                    <div class="mobile-card-waves" aria-hidden="true">
+                        <span class="icon-slot" data-icon="activity" data-icon-size="18"></span>
+                    </div>
+                    <div class="mobile-card-wordmark">EX$T</div>
+                    <div class="mobile-card-footer">
+                        <span id="mobile-card-owner" class="mobile-card-owner">EXT WALLET</span>
+                        <span id="mobile-card-currency" class="mobile-card-currency">USD</span>
+                    </div>
+                </div>
+
+                <div class="mobile-balance-row">
+                    <div class="mobile-balance-main">
+                        <span class="mobile-balance-label">TOTAL NET WORTH</span>
+                        <div id="mobile-hero-balance" class="mobile-hero-balance">$0.00</div>
+                        <div id="mobile-hero-sub" class="mobile-hero-sub">Liquid: $0.00 | Assets: $0.00</div>
+                    </div>
+                    <div class="mobile-runway-stamp" id="mobile-runway-stamp">
+                        <span id="mobile-stamp-runway">NO BURN</span>
+                        <span id="mobile-stamp-health">100/100</span>
+                    </div>
+                </div>
+
+                <div class="mobile-action-tiles" role="group" aria-label="Quick ledger actions">
+                    <button type="button" class="mobile-action-tile" data-mobile-action="income">
+                        <span class="icon-slot" data-icon="arrowDown" data-icon-size="18"></span>
+                        <span>Income</span>
+                    </button>
+                    <button type="button" class="mobile-action-tile" data-mobile-action="expense">
+                        <span class="icon-slot" data-icon="arrowUp" data-icon-size="18"></span>
+                        <span>Expense</span>
+                    </button>
+                    <button type="button" class="mobile-action-tile" data-mobile-action="transfer">
+                        <span class="icon-slot" data-icon="repeat" data-icon-size="18"></span>
+                        <span>Transfer</span>
+                    </button>
+                </div>
+
+                <button type="button" id="btn-open-action-hub" class="mobile-hub-banner">
+                    <div class="mobile-hub-banner-copy">
+                        <span class="mobile-hub-banner-title">QUICK HUB</span>
+                        <span id="mobile-hub-banner-sub" class="mobile-hub-banner-sub">Log, transfer, import CSV, or inspect spending</span>
+                    </div>
+                    <span class="mobile-hub-banner-badge">
+                        <span class="icon-slot" data-icon="arrowRight" data-icon-size="16"></span>
+                    </span>
+                </button>
+            </div>
+
             <div class="metrics-grid">
                 <div class="metric-card metric-card-primary">
                     <p class="metric-label" data-i18n="net_worth">Total Net Worth</p>
@@ -539,12 +594,21 @@
                         </div>
                     </section>
 
-                    <section class="panel window-box">
+                    <section class="panel window-box spending-breakdown-panel">
                         <div class="window-header">
-                            <h2 class="window-title" data-i18n="breakdown">Category Allocation Breakdown</h2>
+                            <h2 class="window-title" data-i18n="breakdown">Your Spending</h2>
                         </div>
                         <div class="section-body">
+                            <div class="spending-donut-stage">
+                                <canvas id="spendingDonutChart" aria-label="Spending distribution donut chart"></canvas>
+                                <div class="spending-donut-center">
+                                    <span class="spending-donut-label">Total</span>
+                                    <strong id="spending-donut-total" class="spending-donut-total">$0.00</strong>
+                                    <span id="spending-donut-badge" class="spending-donut-badge">0% budget</span>
+                                </div>
+                            </div>
                             <div id="category-breakdown-list" class="alloc-list"></div>
+                            <button type="button" id="btn-view-activity-details" class="spending-details-link">View activity details</button>
                         </div>
                     </section>
                 </div>
@@ -1464,6 +1528,56 @@
                 </div>
                 <button type="button" id="btn-dismiss-wrapup" class="btn btn-outline btn-sm">Done</button>
             </div>
+        </div>
+    </div>
+
+    <!-- Mobile "What do you want to do today?" Quick Hub Sheet -->
+    <div id="action-hub-modal" class="modal-overlay action-hub-overlay" role="dialog" aria-modal="true" aria-labelledby="action-hub-title">
+        <div class="action-hub-sheet">
+            <div class="action-hub-top">
+                <h2 id="action-hub-title" class="action-hub-heading">What do you want to do <em>today?</em></h2>
+                <button type="button" id="btn-close-action-hub" class="close-btn action-hub-close" aria-label="Close quick hub">
+                    <span class="icon-slot" data-icon="close" data-icon-size="16"></span>
+                </button>
+            </div>
+            <div class="action-hub-cards">
+                <button type="button" class="hub-card hub-card--accent" data-hub-action="income">
+                    <span class="hub-card-icon"><span class="icon-slot" data-icon="plus" data-icon-size="18"></span></span>
+                    <span class="hub-card-text">
+                        <strong>Log Income</strong>
+                        <span>Add salary, freelance, or wallet deposit</span>
+                    </span>
+                    <span class="hub-card-art" aria-hidden="true"><span class="icon-slot" data-icon="wallet" data-icon-size="26"></span></span>
+                </button>
+                <button type="button" class="hub-card hub-card--surface" data-hub-action="expense">
+                    <span class="hub-card-icon"><span class="icon-slot" data-icon="minus" data-icon-size="18"></span></span>
+                    <span class="hub-card-text">
+                        <strong>Log Expense</strong>
+                        <span>Record spend with category, wallet &amp; receipt</span>
+                    </span>
+                    <span class="hub-card-art" aria-hidden="true"><span class="icon-slot" data-icon="creditCard" data-icon-size="26"></span></span>
+                </button>
+                <button type="button" class="hub-card hub-card--tinted" data-hub-action="transfer">
+                    <span class="hub-card-icon"><span class="icon-slot" data-icon="repeat" data-icon-size="18"></span></span>
+                    <span class="hub-card-text">
+                        <strong>Transfer Wallets</strong>
+                        <span>Move funds between Cash, Bank &amp; E-Wallet</span>
+                    </span>
+                    <span class="hub-card-art" aria-hidden="true"><span class="icon-slot" data-icon="layers" data-icon-size="26"></span></span>
+                </button>
+                <button type="button" class="hub-card hub-card--soft" data-hub-action="spending">
+                    <span class="hub-card-icon"><span class="icon-slot" data-icon="trendUp" data-icon-size="18"></span></span>
+                    <span class="hub-card-text">
+                        <strong>Your Spending</strong>
+                        <span>Inspect category ring &amp; monthly budget pace</span>
+                    </span>
+                    <span class="hub-card-art" aria-hidden="true"><span class="icon-slot" data-icon="target" data-icon-size="26"></span></span>
+                </button>
+            </div>
+            <button type="button" class="hub-journey-btn" data-hub-action="forecast">
+                <span class="icon-slot" data-icon="arrowRight" data-icon-size="16"></span>
+                <span>START YOUR FORECAST</span>
+            </button>
         </div>
     </div>
 

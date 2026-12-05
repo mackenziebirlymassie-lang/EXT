@@ -118,6 +118,22 @@
 
         PFCC.planning.runFinancialAdvisor(inc, exp, activeTimeframeTxs, runway);
         PFCC.planning.updateFinancialRatiosStrip(activeTimeframeTxs);
+
+        if (el.mobileCardOwner) {
+            el.mobileCardOwner.textContent = String((PFCC.state.settings && PFCC.state.settings.name) || 'EXT').toUpperCase();
+        }
+        if (el.mobileCardCurrency) {
+            el.mobileCardCurrency.textContent = String((PFCC.state.settings && PFCC.state.settings.currency) || 'USD');
+        }
+        if (el.mobileStampRunway) {
+            el.mobileStampRunway.textContent = String(runway.text || 'NO BURN').toUpperCase();
+        }
+        if (el.mobileStampHealth && el.healthSub) {
+            el.mobileStampHealth.textContent = el.healthSub.textContent.replace(/^Health:\s*/i, '');
+        }
+        if (el.mobileHubBannerSub) {
+            el.mobileHubBannerSub.textContent = `In +${formatCurrency(inc)} | Out -${formatCurrency(exp)}`;
+        }
     }
 
     function updateDOM() {
@@ -161,8 +177,81 @@
         el.btnToggleQuickEntry.appendChild(PFCC.utils.createEl('span', '', isCollapsed ? 'Add' : 'Hide'));
     }
 
+    function openActionHub() {
+        const el = PFCC.dom;
+        if (!el || !el.actionHubModal) return;
+        PFCC.state.lastFocusedElement = document.activeElement;
+        el.actionHubModal.classList.add('active');
+        if (PFCC.audio) PFCC.audio.playSwooshSound();
+        setTimeout(() => { if (el.btnCloseActionHub) el.btnCloseActionHub.focus(); }, 40);
+    }
+
+    function closeActionHub() {
+        const el = PFCC.dom;
+        if (el && el.actionHubModal) el.actionHubModal.classList.remove('active');
+        if (PFCC.state.lastFocusedElement && typeof PFCC.state.lastFocusedElement.focus === 'function') {
+            PFCC.state.lastFocusedElement.focus();
+        }
+    }
+
+    function triggerQuickMobileAction(action) {
+        const el = PFCC.dom;
+        closeActionHub();
+        if (action === 'spending') {
+            switchWorkbenchView('budget');
+            return;
+        }
+        if (action === 'forecast') {
+            switchWorkbenchView('forecast');
+            return;
+        }
+        switchWorkbenchView('ledger');
+        setQuickEntryCollapsed(false);
+        if (el.type && (action === 'income' || action === 'expense' || action === 'transfer')) {
+            el.type.value = action;
+            el.type.dispatchEvent(new Event('change', { bubbles: true }));
+            if (PFCC.picker && typeof PFCC.picker.syncSelect === 'function') {
+                PFCC.picker.syncSelect(el.type);
+            }
+        }
+        if (action === 'transfer' && PFCC.ledger && typeof PFCC.ledger.setDetailsDrawerOpen === 'function') {
+            PFCC.ledger.setDetailsDrawerOpen(true);
+        }
+        if (el.text) {
+            el.text.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            setTimeout(() => { el.text.focus(); }, 60);
+        }
+    }
+
     function initWorkbenchControls() {
         const el = PFCC.dom;
+        if (el.btnOpenActionHub) {
+            el.btnOpenActionHub.addEventListener('click', openActionHub);
+        }
+        if (el.mobileBrandCard) {
+            el.mobileBrandCard.addEventListener('click', openActionHub);
+            el.mobileBrandCard.addEventListener('keydown', e => {
+                if (e && (e.key === 'Enter' || e.key === ' ')) {
+                    e.preventDefault();
+                    openActionHub();
+                }
+            });
+        }
+        if (el.btnCloseActionHub) {
+            el.btnCloseActionHub.addEventListener('click', closeActionHub);
+        }
+        PFCC.compat.qsa('[data-mobile-action]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                PFCC.audio.playClickSound();
+                triggerQuickMobileAction(btn.getAttribute('data-mobile-action'));
+            });
+        });
+        PFCC.compat.qsa('[data-hub-action]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                PFCC.audio.playClickSound();
+                triggerQuickMobileAction(btn.getAttribute('data-hub-action'));
+            });
+        });
         if (el.btnToggleTools) {
             el.btnToggleTools.addEventListener('click', () => {
                 const isOpen = el.headerActions && el.headerActions.classList.contains('tools-open');
@@ -255,6 +344,7 @@
         if (el.importModal && el.importModal.classList.contains('active')) { PFCC.importer.closeCsvImporter(); closed = true; }
         if (el.receiptModal && el.receiptModal.classList.contains('active')) { PFCC.ledger.closeReceiptLightbox(); closed = true; }
         if (el.shortcutsModal && el.shortcutsModal.classList.contains('active')) { PFCC.settings.closeShortcutsModal(); closed = true; }
+        if (el.actionHubModal && el.actionHubModal.classList.contains('active')) { closeActionHub(); closed = true; }
         if (el.editId && el.editId.value) { PFCC.ledger.cancelEditTransaction(); closed = true; }
         return closed;
     }
@@ -288,6 +378,7 @@
                 else if (overlay.id === 'import-modal') PFCC.importer.closeCsvImporter();
                 else if (overlay.id === 'receipt-modal') PFCC.ledger.closeReceiptLightbox();
                 else if (overlay.id === 'shortcuts-modal') PFCC.settings.closeShortcutsModal();
+                else if (overlay.id === 'action-hub-modal') closeActionHub();
                 else if (overlay.id === 'action-dialog-modal') {
                     const cancel = document.getElementById('btn-action-dialog-cancel');
                     if (cancel) cancel.click();
