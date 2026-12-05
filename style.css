@@ -4323,20 +4323,39 @@ canvas {
         transform: rotate(-6deg);
     }
 
-    .mobile-card-waves {
-        position: absolute;
-        top: 14px;
-        right: 16px;
-        opacity: 0.72;
+    .mobile-card-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
     }
 
-    .mobile-card-wordmark {
-        font-size: 2.25rem;
+    .mobile-card-balance-block {
+        margin: 10px 0 8px 0;
+    }
+
+    .mobile-card-balance-label {
+        display: block;
+        font-size: 0.65rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        opacity: 0.82;
+        margin-bottom: 2px;
+    }
+
+    .mobile-hero-balance {
+        font-size: 2rem;
         font-weight: 900;
-        letter-spacing: -0.05em;
-        line-height: 1;
-        text-align: center;
-        margin: 6px 0;
+        letter-spacing: -0.03em;
+        line-height: 1.08;
+        color: var(--accent-contrast);
+        word-break: break-word;
+    }
+
+    .mobile-hero-sub {
+        font-size: 0.7rem;
+        color: var(--accent-contrast);
+        opacity: 0.85;
+        margin-top: 4px;
     }
 
     .mobile-card-footer {
@@ -4349,60 +4368,24 @@ canvas {
         opacity: 0.9;
     }
 
-    .mobile-balance-row {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 4px 2px;
-    }
-
-    .mobile-balance-main {
-        flex: 1 1 auto;
-        min-width: 0;
-        margin-right: 10px;
-    }
-
-    .mobile-balance-label {
-        display: block;
-        font-size: 0.68rem;
-        font-weight: 700;
-        letter-spacing: 0.08em;
-        color: var(--text-secondary);
-        margin-bottom: 2px;
-    }
-
-    .mobile-hero-balance {
-        font-size: 1.85rem;
-        font-weight: 800;
-        letter-spacing: -0.03em;
-        line-height: 1.1;
-        color: var(--text-primary);
-        word-break: break-word;
-    }
-
-    .mobile-hero-sub {
-        font-size: 0.7rem;
-        color: var(--text-secondary);
-        margin-top: 4px;
-    }
-
     .mobile-runway-stamp {
         flex-shrink: 0;
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        background: var(--text-primary);
-        color: var(--bg-main);
-        border-radius: 12px;
-        padding: 8px 10px;
-        font-size: 0.62rem;
+        background: var(--bg-main);
+        color: var(--accent-text);
+        border: 1px solid var(--border-color);
+        border-radius: 10px;
+        padding: 5px 8px;
+        font-size: 0.58rem;
         font-weight: 800;
         letter-spacing: 0.05em;
-        line-height: 1.25;
+        line-height: 1.2;
         text-align: center;
-        -webkit-transform: rotate(-6deg);
-        transform: rotate(-6deg);
+        -webkit-transform: rotate(4deg);
+        transform: rotate(4deg);
     }
 
     .mobile-action-tiles {
