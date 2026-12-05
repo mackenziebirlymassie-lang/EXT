@@ -1,0 +1,3 @@
+{
+  "install": "export PATH=\"$HOME/.local/bin:$PATH\"; if ! gradle --version 2>/dev/null | grep -q 'Gradle 8\\.9'; then mkdir -p \"$HOME/.local/opt\" \"$HOME/.local/bin\" && curl -fsSL https://services.gradle.org/distributions/gradle-8.9-bin.zip -o /tmp/gradle-8.9-bin.zip && unzip -qo /tmp/gradle-8.9-bin.zip -d \"$HOME/.local/opt\" && rm -f /tmp/gradle-8.9-bin.zip && ln -sfn \"$HOME/.local/opt/gradle-8.9/bin/gradle\" \"$HOME/.local/bin/gradle\"; fi; sed -i '/case \\$- in/,/esac/d' \"$HOME/.bashrc\" 2>/dev/null || true; grep -qxF 'export PATH=\"$HOME/.local/bin:$PATH\"' \"$HOME/.bashrc\" || echo 'export PATH=\"$HOME/.local/bin:$PATH\"' >> \"$HOME/.bashrc\"; npm run android:sync"
+}
